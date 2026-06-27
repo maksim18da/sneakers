@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRIDE — Кроссовки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-bg:       #F8F8F6;
+    --c-card:     #EFEFED;
+    --c-ink:      #0F0F0F;
+    --c-muted:    #6B6B6B;
+    --c-accent:   #2B4EFF;
+    --c-white:    #FFFFFF;
+    --r:          0px;
+    --trans:      0.22s ease;
+  }
+
+  body {
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--c-bg);
+    border-bottom: 1px solid #E0E0DD;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 60px;
+  }
+
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--c-accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--c-muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color var(--trans);
+  }
+
+  .nav-links a:hover { color: var(--c-ink); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-cart {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-ink);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .cart-badge {
+    background: var(--c-accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--c-ink); }
+
+  /* ── CATALOG HEADER ── */
+  .catalog-header {
+    padding: 56px 40px 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .catalog-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 7vw, 80px);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .catalog-title em {
+    font-style: italic;
+    color: var(--c-accent);
+  }
+
+  .catalog-meta {
+    text-align: right;
+  }
+
+  .catalog-count {
+    font-size: 13px;
+    color: var(--c-muted);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ── FILTERS ── */
+  .filters {
+    padding: 0 40px 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #E0E0DD;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--c-muted);
+    margin-right: 8px;
+  }
+
+  .filter-btn {
+    padding: 7px 16px;
+    border: 1px solid #D8D8D5;
+    background: transparent;
+    border-radius: 100px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: all var(--trans);
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--c-ink);
+    color: var(--c-ink);
+  }
+
+  .filter-btn.active {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: #fff;
+  }
+
+  /* ── GRID ── */
+  .catalog-grid {
+    padding: 40px 40px 80px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--c-card);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background var(--trans);
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s ease;
+  }
+
+  .card:hover::after {
+    transform: scaleX(1);
+  }
+
+  .card:hover { background: #E8E8E6; }
+
+  .card-image-wrap {
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .card-image-wrap img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    /* Обновленная анимация для левитации (плавное парение) */
+    animation: levitate 4.5s ease-in-out infinite;
+    will-change: transform;
+    /* Убрали жесткую тень от пола, теперь мягкая воздушная */
+    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.12));
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.3s ease;
+  }
+
+  /* Новая анимация левитации: вверх-вниз + легкое покачивание */
+  @keyframes levitate {
+    0%   { transform: translateY(0px) rotate(0deg); }
+    50%  { transform: translateY(-14px) rotate(-2deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+
+  /* Разные задержки для каждой карточки, чтобы не синхронизировались */
+  .catalog-grid article:nth-child(1) .card-image-wrap img { animation-delay: 0s; }
+  .catalog-grid article:nth-child(2) .card-image-wrap img { animation-delay: -1s; }
+  .catalog-grid article:nth-child(3) .card-image-wrap img { animation-delay: -0.5s; }
+  .catalog-grid article:nth-child(4) .card-image-wrap img { animation-delay: -2s; }
+  .catalog-grid article:nth-child(5) .card-image-wrap img { animation-delay: -1.5s; }
+  .catalog-grid article:nth-child(6) .card-image-wrap img { animation-delay: -0.8s; }
+  .catalog-grid article:nth-child(7) .card-image-wrap img { animation-delay: -2.5s; }
+  .catalog-grid article:nth-child(8) .card-image-wrap img { animation-delay: -1.8s; }
+
+  .card:hover .card-image-wrap img {
+    filter: drop-shadow(0 25px 35px rgba(0,0,0,0.20));
+    /* Останавливаем анимацию левитации и еще выше поднимаем при наведении */
+    animation-play-state: paused;
+    transform: translateY(-22px) scale(1.05);
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.3s ease;
+  }
+
+  .card-body {
+    padding: 20px 20px 24px;
+  }
+
+  .card-brand {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    margin-bottom: 4px;
+  }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--c-ink);
+    margin-bottom: 6px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--c-muted);
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    color: var(--c-ink);
+    line-height: 1;
+  }
+
+  .card-price-old {
+    font-size: 14px;
+    color: var(--c-muted);
+    text-decoration: line-through;
+    font-weight: 400;
+    margin-left: 4px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-add {
+    position: relative;
+    padding: 10px 20px;
+    background: var(--c-ink);
+    color: #fff;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: background var(--trans);
+  }
+
+  .btn-add::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+  }
+
+  .btn-add:hover {
+    background: #1A1A1A;
+  }
+
+  .btn-add:hover::after {
+    transform: scaleX(1);
+  }
+
+  .btn-add:active {
+    transform: scale(0.97);
+  }
+
+  /* ── BADGES ── */
+  .card-badges {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    z-index: 2;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .badge-new {
+    background: var(--c-accent);
+    color: #fff;
+  }
+
+  .badge-sale {
+    background: #FF3B30;
+    color: #fff;
+  }
+
+  .badge-hit {
+    background: var(--c-ink);
+    color: #fff;
+  }
+
+  /* ── SIZES HINT ── */
+  .card-sizes {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .size-dot {
+    width: 28px;
+    height: 22px;
+    border: 1px solid #C8C8C5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--c-muted);
+    transition: all var(--trans);
+    cursor: pointer;
+  }
+
+  .size-dot:hover {
+    border-color: var(--c-ink);
+    color: var(--c-ink);
+    background: #fff;
+  }
+
+  .size-dot.sold-out {
+    opacity: 0.35;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  /* ── WIDE CARD ── */
+  .card-wide {
+    grid-column: span 2;
+  }
+
+  .card-wide .card-image-wrap {
+    aspect-ratio: 16/9;
+  }
+  
+  /* Двойное изображение для широкой карточки */
+  .double-image-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    width: 100%;
+    height: 100%;
+  }
+  .double-image-wrap img {
+    width: 45%;
+    height: 80%;
+    object-fit: contain;
+  }
+
+  /* ── FOOTER STRIP ── */
+  .footer-strip {
+    border-top: 1px solid #E0E0DD;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-strip p {
+    font-size: 13px;
+    color: var(--c-muted);
+  }
+
+  .btn-more {
+    padding: 12px 32px;
+    border: 1.5px solid var(--c-ink);
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--c-ink);
+    transition: all var(--trans);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-more::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--c-ink);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.22s ease;
+    z-index: 0;
+  }
+
+  .btn-more span {
+    position: relative;
+    z-index: 1;
+    transition: color var(--trans);
+  }
+
+  .btn-more:hover::before { transform: scaleY(1); }
+  .btn-more:hover span { color: #fff; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .catalog-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .card-wide { grid-column: span 2; }
+  }
+
+  @media (max-width: 720px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+
+    .catalog-header { padding: 32px 20px 28px; }
+    .catalog-meta { display: none; }
+
+    .filters { padding: 0 20px 24px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-label { flex-shrink: 0; }
+    .filter-btn { flex-shrink: 0; }
+
+    .catalog-grid {
+      padding: 24px 20px 60px;
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+
+    .card-wide { grid-column: span 1; }
+    .card-wide .card-image-wrap { aspect-ratio: 4/3; }
+
+    .footer-strip { padding: 20px; flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">STR<span>I</span>DE</a>
+  <ul class="nav-links">
+    <li><a href="#">Новинки</a></li>
+    <li><a href="#">Мужские</a></li>
+    <li><a href="#">Женские</a></li>
+    <li><a href="#">Sale</a></li>
+    <li><a href="#">Бренды</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a class="nav-cart" href="#">
+      Корзина
+      <span class="cart-badge">2</span>
+    </a>
+    <button class="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="catalog-header">
+  <h1 class="catalog-title">Новые<br><em>поступления</em></h1>
+  <div class="catalog-meta">
+    <p class="catalog-count">124 модели</p>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <span class="filter-label">Фильтр:</span>
+  <button class="filter-btn active">Все</button>
+  <button class="filter-btn">Nike</button>
+  <button class="filter-btn">Adidas</button>
+  <button class="filter-btn">New Balance</button>
+  <button class="filter-btn">Asics</button>
+  <button class="filter-btn">Salehe</button>
+  <button class="filter-btn">До 10 000 ₽</button>
+  <button class="filter-btn">Скидки</button>
+</div>
+
+<!-- GRID -->
+<div class="catalog-grid">
+
+  <!-- Card 1 — wide/featured (2 референса) -->
+  <article class="card card-wide">
+    <div class="card-badges">
+      <span class="badge badge-new">New</span>
+      <span class="badge badge-hit">Хит</span>
+    </div>
+    <div class="card-image-wrap">
+      <div class="double-image-wrap">
+        <img src="./sneakers/1.png" alt="Nike Air Max 97">
+        <img src="./sneakers/2.png" alt="Nike Air Max 270">
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Nike</p>
+      <h2 class="card-name">Air Max 270 / 97</h2>
+      <p class="card-desc">Два иконичных силуэта в одной коллекции. Максимальный комфорт и стиль.</p>
+      <div class="card-sizes">
+        <div class="size-dot">39</div>
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot sold-out">42</div>
+        <div class="size-dot">43</div>
+        <div class="size-dot">44</div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <span class="card-price">18 490 ₽</span>
+        </div>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 2 (2 референса) -->
+  <article class="card">
+    <div class="card-badges">
+      <span class="badge badge-sale">−20%</span>
+    </div>
+    <div class="card-image-wrap">
+      <div class="double-image-wrap">
+        <img src="./sneakers/3.png" alt="Adidas Ultraboost 23">
+        <img src="./sneakers/4.png" alt="Adidas Samba">
+      </div>
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Adidas</p>
+      <h2 class="card-name">Ultraboost & Samba</h2>
+      <p class="card-desc">Спорт и классика: инновационный Boost и проверенный временем силуэт.</p>
+      <div class="card-sizes">
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot sold-out">42</div>
+        <div class="size-dot">43</div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <span class="card-price">13 990 ₽</span>
+          <span class="card-price-old">17 490 ₽</span>
+        </div>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 3 -->
+  <article class="card">
+    <div class="card-badges">
+      <span class="badge badge-new">New</span>
+    </div>
+    <div class="card-image-wrap">
+      <img src="./sneakers/5.png" alt="New Balance 574">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">New Balance</p>
+      <h2 class="card-name">574 Core</h2>
+      <p class="card-desc">Архивная форма с замшевым верхом. Подошва ENCAP для комфорта весь день.</p>
+      <div class="card-sizes">
+        <div class="size-dot">38</div>
+        <div class="size-dot">39</div>
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot sold-out">43</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-price">9 990 ₽</span>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 4 -->
+  <article class="card">
+    <div class="card-image-wrap">
+      <img src="./sneakers/6.png" alt="Asics Gel-Kayano 30">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Asics</p>
+      <h2 class="card-name">Gel-Kayano 30</h2>
+      <p class="card-desc">30 лет стабильности. Технология FF Blast+ для лёгкого и плавного шага.</p>
+      <div class="card-sizes">
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot">42</div>
+        <div class="size-dot">43</div>
+        <div class="size-dot">44</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-price">15 200 ₽</span>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 5 -->
+  <article class="card">
+    <div class="card-badges">
+      <span class="badge badge-sale">−30%</span>
+    </div>
+    <div class="card-image-wrap">
+      <img src="./sneakers/7.png" alt="Nike Air Force 1">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Nike</p>
+      <h2 class="card-name">Air Force 1 '07</h2>
+      <p class="card-desc">Культовая баскетбольная модель 1982 года. Кожаный верх, мягкая пена Air в подошве.</p>
+      <div class="card-sizes">
+        <div class="size-dot sold-out">39</div>
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot">42</div>
+        <div class="size-dot sold-out">43</div>
+        <div class="size-dot">44</div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <span class="card-price">8 400 ₽</span>
+          <span class="card-price-old">12 000 ₽</span>
+        </div>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 6 -->
+  <article class="card">
+    <div class="card-badges">
+      <span class="badge badge-new">New</span>
+      <span class="badge badge-hit">Хит</span>
+    </div>
+    <div class="card-image-wrap">
+      <img src="./sneakers/8.png" alt="Adidas Samba OG">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Adidas</p>
+      <h2 class="card-name">Samba OG</h2>
+      <p class="card-desc">Гандбольный классик, переживший не одно поколение. Резиновая подошва, замшевые накладки.</p>
+      <div class="card-sizes">
+        <div class="size-dot">38</div>
+        <div class="size-dot">39</div>
+        <div class="size-dot sold-out">40</div>
+        <div class="size-dot sold-out">41</div>
+        <div class="size-dot">42</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-price">11 990 ₽</span>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 7 -->
+  <article class="card">
+    <div class="card-image-wrap">
+      <img src="./sneakers/4.png" alt="Puma Suede Classic">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">Puma</p>
+      <h2 class="card-name">Suede Classic XXI</h2>
+      <p class="card-desc">Замшевая легенда с 1968 года. Гибкая резиновая подошва и формованная стелька.</p>
+      <div class="card-sizes">
+        <div class="size-dot">39</div>
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot">42</div>
+        <div class="size-dot">43</div>
+        <div class="size-dot">44</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-price">7 490 ₽</span>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Card 8 -->
+  <article class="card">
+    <div class="card-badges">
+      <span class="badge badge-sale">−15%</span>
+    </div>
+    <div class="card-image-wrap">
+      <img src="./sneakers/6.png" alt="New Balance 990v5">
+    </div>
+    <div class="card-body">
+      <p class="card-brand">New Balance</p>
+      <h2 class="card-name">990v5 Made in USA</h2>
+      <p class="card-desc">Сшиты в Массачусетсе с 1982 года. Замша, сетка, полиуретановая подошва ENCAP.</p>
+      <div class="card-sizes">
+        <div class="size-dot">40</div>
+        <div class="size-dot">41</div>
+        <div class="size-dot">42</div>
+        <div class="size-dot sold-out">43</div>
+        <div class="size-dot">44</div>
+        <div class="size-dot">45</div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <span class="card-price">21 200 ₽</span>
+          <span class="card-price-old">24 900 ₽</span>
+        </div>
+        <button class="btn-add">В корзину</button>
+      </div>
+    </div>
+  </article>
+
+</div>
+<!-- FOOTER STRIP -->
+<div class="footer-strip">
+  <p>Показано 8 из 124 моделей</p>
+  <button class="btn-more"><span>Загрузить ещё</span></button>
+</div>
+</body>
+</html>
